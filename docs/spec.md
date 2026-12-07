@@ -19,6 +19,7 @@
 - Register supported Media Session play, pause, and stop actions. A system pause freezes the audio clock and preserves the current bar. Play resumes from that position after a pause. Stop ends the session.
 - Count-in and trainer settings apply on the next Start and default to off. The count-in plays one or two full bars of written beats with the default accents before the custom pattern begins.
 - The trainer increases tempo by 1–20 BPM after each interval of 1–32 full practice bars. It caps increases at the target and continues playing there. At or above the target, the current tempo holds. Manual tempo edits reset the trainer interval from the next full bar. The saved starting tempo stays at the last manually chosen value.
+- The gap trainer alternates 1–32 audible bars and 1–32 silent bars after the count-in. It defaults to off with four audible bars and one silent bar configured. During gaps, hide the beat marker and mute every click while keeping the clock and tempo trainer running. Save gap settings with presets and apply them on the next Start.
 
 ## Interface and persistence
 

@@ -4,6 +4,10 @@ import { ACCENTS, clampBpm, defaultAccents, isCompound, normalize } from './sett
 import { deletePreset, listPresets, readSettings, renamePreset, savePreset, saveSettings } from './storage.js';
 
 const $ = (id) => document.getElementById(id);
+const PRACTICE_FIELDS = {
+  trainer: ['step', 'bars', 'target'],
+  gap: ['audibleBars', 'silentBars'],
+};
 
 function tempoName(bpm) {
   if (bpm < 45) return 'Grave';
@@ -58,15 +62,19 @@ class AppRoot extends HTMLElement {
     $('reset-accents').addEventListener('click', () => this.update({ accents: defaultAccents(this.settings.meter) }));
     $('audio-mode').addEventListener('change', (event) => this.update({ audioMode: event.target.value }));
     $('count-in').addEventListener('change', (event) => this.update({ countIn: Number(event.target.value) }));
-    $('trainer-enabled').addEventListener('change', (event) => this.changeTrainer({ enabled: event.target.checked }));
-    for (const key of ['step', 'bars', 'target']) {
-      $(`trainer-${key}`).addEventListener('change', (event) => {
-        const input = event.target;
-        const value = Number.isFinite(input.valueAsNumber)
-          ? Math.max(Number(input.min), Math.min(Number(input.max), Math.round(input.valueAsNumber)))
-          : this.settings.trainer[key];
-        this.changeTrainer({ [key]: value });
+    for (const [setting, fields] of Object.entries(PRACTICE_FIELDS)) {
+      $(`${setting}-enabled`).addEventListener('change', (event) => {
+        this.changePractice(setting, { enabled: event.target.checked });
       });
+      for (const key of fields) {
+        $(`${setting}-${key}`).addEventListener('change', (event) => {
+          const input = event.target;
+          const value = Number.isFinite(input.valueAsNumber)
+            ? Math.max(Number(input.min), Math.min(Number(input.max), Math.round(input.valueAsNumber)))
+            : this.settings[setting][key];
+          this.changePractice(setting, { [key]: value });
+        });
+      }
     }
     for (const input of this.querySelectorAll('input[name="sound"]')) {
       input.addEventListener('change', () => this.update({ sound: input.value }));
@@ -110,8 +118,8 @@ class AppRoot extends HTMLElement {
     this.update({ meter, accents: defaultAccents(meter) });
   }
 
-  changeTrainer(change) {
-    this.update({ trainer: { ...this.settings.trainer, ...change } });
+  changePractice(setting, change) {
+    this.update({ [setting]: { ...this.settings[setting], ...change } });
   }
 
   update(change) {
@@ -123,7 +131,7 @@ class AppRoot extends HTMLElement {
   }
 
   renderSettings() {
-    const { bpm, meter, pulse, subdivisions, swing, sound, volume, muted, audioMode, trainer, countIn } = this.settings;
+    const { bpm, meter, pulse, subdivisions, swing, sound, volume, muted, audioMode, countIn } = this.settings;
     $('bpm').value = bpm;
     $('tempo-range').value = bpm;
     $('tempo-range').style.setProperty('--fill', `${(bpm - 20) / 2.8}%`);
@@ -147,9 +155,12 @@ class AppRoot extends HTMLElement {
     $('mute').setAttribute('aria-pressed', muted);
     $('audio-mode').value = audioMode;
     $('count-in').value = countIn;
-    $('trainer-enabled').checked = trainer.enabled;
-    $('trainer-fields').hidden = !trainer.enabled;
-    for (const key of ['step', 'bars', 'target']) $(`trainer-${key}`).value = trainer[key];
+    for (const [setting, fields] of Object.entries(PRACTICE_FIELDS)) {
+      const values = this.settings[setting];
+      $(`${setting}-enabled`).checked = values.enabled;
+      $(`${setting}-fields`).hidden = !values.enabled;
+      for (const key of fields) $(`${setting}-${key}`).value = values[key];
+    }
     for (const input of this.querySelectorAll('input[name="sound"]')) input.checked = input.value === sound;
     this.renderHints();
     this.renderPads();
@@ -163,9 +174,7 @@ class AppRoot extends HTMLElement {
       modeHelp = 'The selected mode applies on your next Start.';
     }
     $('audio-mode-help').textContent = modeHelp;
-    $('practice-help').textContent = this.session === 'idle'
-      ? 'Raise your tempo gradually as you play.'
-      : 'Count-in and trainer settings apply on your next Start.';
+    $('practice-help').hidden = this.session === 'idle';
   }
 
   renderPads() {
@@ -290,11 +299,11 @@ class AppRoot extends HTMLElement {
     this.activePad = pad;
   }
 
-  showPosition({ bar, beat, bpm, beats }) {
+  showPosition({ bar, beat, bpm, beats, silent }) {
     if (this.session !== 'playing') return;
     const pads = $('beat-grid').children;
-    this.highlightPad(pads.length === beats ? pads[beat] : undefined);
-    this.setActivity(bar < 0 ? 'Count-in' : 'Playing');
+    this.highlightPad(!silent && pads.length === beats ? pads[beat] : undefined);
+    this.setActivity(bar < 0 ? 'Count-in' : silent ? 'Silent gap' : 'Playing');
     $('trainer-tempo').hidden = bpm === this.settings.bpm;
     $('trainer-tempo').textContent = `Playing at ${bpm} BPM`;
   }

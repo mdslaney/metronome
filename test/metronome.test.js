@@ -116,3 +116,15 @@ test('swing delays the offbeat while keeping each written beat on time', () => {
   triplets.renderThrough(24000);
   assert.deepEqual(triplets.clicks.map(({ frame }) => frame), [0, 8000, 16000, 24000]);
 });
+
+test('gap training mutes full bars without losing the beat or excluding them from tempo training', () => {
+  const session = renderSession({
+    meter: { beats: 1, unit: 4 }, countIn: 1, subdivisions: 2,
+    gap: { enabled: true, audibleBars: 1, silentBars: 2 },
+    trainer: { enabled: true, step: 20, bars: 2, target: 140 },
+  });
+  session.renderThrough(100000);
+  assert.deepEqual(session.processor.reports.map(({ bar, silent, bpm }) => [bar, silent, bpm]),
+    [[-1, false, 120], [0, false, 120], [1, true, 120], [2, true, 140], [3, false, 140]]);
+  assert.deepEqual(session.clicks.map(({ peak }) => peak > 0), [true, false, true, true, false, false, false, false, true]);
+});

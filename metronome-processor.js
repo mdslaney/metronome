@@ -59,6 +59,7 @@ class MetronomeProcessor extends AudioWorkletProcessor {
       countInAccents: pattern.countInAccents,
       pulseBeats: pattern.pulseBeats,
       trainer: current.trainer,
+      gap: current.gap,
     };
 
     const { trainer } = this.active;
@@ -75,17 +76,18 @@ class MetronomeProcessor extends AudioWorkletProcessor {
   startClick() {
     if (this.subdivision === 0) this.applySettings();
 
-    const { meter, pulseBeats, subdivisions, swing, accents, countInAccents, sound } = this.active;
+    const { meter, pulseBeats, subdivisions, swing, accents, countInAccents, sound, gap } = this.active;
     const countingIn = this.bar < 0;
+    const silent = !countingIn && gap.enabled && this.bar % (gap.audibleBars + gap.silentBars) >= gap.audibleBars;
     let accent = SUBDIVISION;
     if (this.subdivision === 0) {
       accent = (countingIn ? countInAccents : accents)[this.beat];
-      this.position = { bar: this.bar, beat: this.beat, bpm: this.bpm, beats: meter.beats };
+      this.position = { bar: this.bar, beat: this.beat, bpm: this.bpm, beats: meter.beats, silent };
       if (this.reporting) this.port.postMessage(this.position);
     } else if (countingIn) {
       accent = SILENT;
     }
-    this.click = accent === SILENT ? undefined : this.clicks[sound][accent];
+    this.click = silent || accent === SILENT ? undefined : this.clicks[sound][accent];
     this.clickIndex = 0;
     const firstHalf = swing / 100;
     const fraction = subdivisions === 2

@@ -146,7 +146,15 @@
               <label class="field"><span>Every</span><span class="with-unit"><input type="number" id="trainer-bars" min="1" max="32" inputmode="numeric"><span>bars</span></span></label>
               <label class="field"><span>Target tempo</span><span class="with-unit"><input type="number" id="trainer-target" min="20" max="300" inputmode="numeric"><span>BPM</span></span></label>
             </div>
-            <p class="field-help" id="practice-help">Raise your tempo gradually as you play.</p>
+            <label class="trainer-switch">
+              <span>Gap trainer</span>
+              <input type="checkbox" id="gap-enabled" role="switch">
+            </label>
+            <div id="gap-fields" class="trainer-fields" hidden>
+              <label class="field"><span>Play for</span><span class="with-unit"><input type="number" id="gap-audibleBars" min="1" max="32" inputmode="numeric"><span>bars</span></span></label>
+              <label class="field"><span>Go silent for</span><span class="with-unit"><input type="number" id="gap-silentBars" min="1" max="32" inputmode="numeric"><span>bars</span></span></label>
+            </div>
+            <p class="field-help" id="practice-help" hidden>Practice settings apply on your next Start.</p>
           </section>
         </aside>
       </main>

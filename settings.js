@@ -12,6 +12,7 @@ export const DEFAULTS = {
   sound: 'wood',
   countIn: 0,
   trainer: { enabled: false, step: 5, bars: 4, target: 140 },
+  gap: { enabled: false, audibleBars: 4, silentBars: 1 },
   volume: 75,
   muted: false,
   audioMode: 'background',
@@ -63,6 +64,11 @@ export function normalize(value) {
       bars: integer(value?.trainer?.bars, 1, 32, DEFAULTS.trainer.bars),
       target: integer(value?.trainer?.target, MIN_BPM, MAX_BPM, DEFAULTS.trainer.target),
     },
+    gap: {
+      enabled: value?.gap?.enabled === true,
+      audibleBars: integer(value?.gap?.audibleBars, 1, 32, DEFAULTS.gap.audibleBars),
+      silentBars: integer(value?.gap?.silentBars, 1, 32, DEFAULTS.gap.silentBars),
+    },
     volume: integer(value?.volume, 0, 100, DEFAULTS.volume),
     muted: value?.muted === true,
     audioMode: choice(value?.audioMode, ['background', 'mix'], DEFAULTS.audioMode),
@@ -78,6 +84,6 @@ export function audioSettings(settings) {
 }
 
 export function presetSettings(settings) {
-  const { bpm, meter, pulse, subdivisions, swing, accents, sound, countIn, trainer } = normalize(settings);
-  return { bpm, meter, pulse, subdivisions, swing, accents, sound, countIn, trainer };
+  const { bpm, meter, pulse, subdivisions, swing, accents, sound, countIn, trainer, gap } = normalize(settings);
+  return { bpm, meter, pulse, subdivisions, swing, accents, sound, countIn, trainer, gap };
 }
