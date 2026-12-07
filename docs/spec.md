@@ -1,14 +1,25 @@
-# Starter spec
+# Metronome specification
 
-The starter provides a blank, unstyled page for new mobile-first progressive web apps.
+## Tempo and rhythm
 
-- `index.html` loads `app.js` as a native JavaScript module.
-- `app.js` registers `<app-root>` as the top-level web component. It starts empty.
-- App layouts start at narrow phone widths and expand where the content needs more space. Controls support touch and keyboard input.
-- Node 26 LTS and npm provide the development workflow. Vite serves the app with `npm run dev` and previews the build with `npm run preview`.
-- `npm run build` writes static files to `dist/`. Relative asset URLs let the build run at a site root or a subpath.
-- A web app manifest defines the installed app name, standalone display, colors, and icons. The template provides replaceable icon assets for desktop and mobile browsers.
-- The production build generates a service worker with a revision and list of static build assets. It caches the shell after a successful online load, serves the cached shell offline, and waits for existing clients to close before updating. Worker scope and cache keys are specific to the deployment path.
-- Installability and offline support use HTTPS in production. Localhost previews can exercise both features. The development server skips worker registration.
+- Start with 120 BPM, 4/4, one click per written beat, and a strong downbeat. Tempo accepts whole numbers from 20 to 300 through direct entry, a slider, and one-BPM step buttons.
+- Tap tempo starts updating on the second tap and averages up to four recent intervals. A gap longer than 3.5 seconds begins a new tap sequence.
+- Support 1–16 written beats per bar with denominators 2, 4, 8, and 16. In 6/8, 9/8, and 12/8, players can set BPM per dotted quarter or per eighth note. Dotted-quarter pulses are the default in these meters. The accent editor always shows each written beat.
+- Each beat cycles through normal, medium, strong, and silent. Changing the meter or choosing Reset accents generates a strong downbeat, medium accents at subsequent compound group starts, and normal accents elsewhere.
+- Add two, three, or four evenly spaced clicks per written beat. Off-beat clicks are quieter. A silent accent removes the written beat's click while its subdivisions and beat indicator continue.
+- While playing, tempo, tempo pulse, accent, and sound changes apply at the next written beat. Meter and subdivision changes apply at the next bar. A signature change applies its new pattern at that boundary.
 
-Replace this spec with the requirements and intended behavior of your app when you create a project from the template.
+## Playback and practice
+
+- Start plays from beat one. Stop ends the session. Generate the click samples and schedule them against the audio sample clock using Web Audio and AudioWorklet.
+- Offer Wood, Click, and Beep sounds. Volume defaults to 75% and volume and mute changes apply immediately.
+- Background playback priority is the default. Mix with other audio requests a mixable session where available. Mode changes apply on the next Start. App switches, tab switches, screen lock, and simultaneous audio depend on browser and OS behavior.
+- Keep the timing engine running when the page is hidden and suspend beat reports to the interface. On return, display the current beat. A reported audio interruption ends the session and prompts the player to Start again.
+- Count-in and trainer settings apply on the next Start and default to off. The count-in plays one or two full bars of written beats with the default accents before the custom pattern begins.
+- The trainer increases tempo by 1–20 BPM after each interval of 1–32 full practice bars. It caps increases at the target and continues playing there. At or above the target, the current tempo holds. Manual tempo edits reset the trainer interval from the next full bar. The saved starting tempo stays at the last manually chosen value.
+
+## Interface and persistence
+
+- Use a single column and a fixed transport on phones and a two-column layout on wider screens. Give touch controls visible focus, clear labels, and a visual beat marker. Space starts and stops playback when a control is out of focus.
+- Save the current setup locally and restore it stopped. Named presets in IndexedDB capture tempo, rhythm, sound, and practice settings. Volume, mute, and playback mode are device preferences. Players can save, load, rename, and delete presets. Loading a preset stops playback.
+- The app is a static Vite build with native browser controls and ES modules. The production service worker caches the shell and audio worklet after an initial online load. The build supports serving and installing at a site root or a subpath.

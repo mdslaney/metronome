@@ -3,14 +3,167 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f7f8fc">
-    <title>App</title>
+    <meta name="theme-color" content="#101319">
+    <meta name="description" content="A configurable metronome with beat accents, tap tempo, and practice tools.">
+    <title>Metronome</title>
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <app-root></app-root>
+    <app-root>
+      <header class="masthead">
+        <h1><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Metronome</h1>
+        <button type="button" class="presets-button" id="open-presets"><span class="bookmark-icon" aria-hidden="true"></span> Presets</button>
+      </header>
+
+      <main class="workspace">
+        <div class="instrument">
+          <section class="panel tempo-panel" aria-labelledby="tempo-heading">
+            <div class="panel-heading">
+              <h2 id="tempo-heading">Tempo</h2>
+              <span class="activity" id="activity" role="status">Ready</span>
+            </div>
+            <div class="tempo-display">
+              <button type="button" class="step" id="slower" aria-label="Decrease tempo by one BPM">−</button>
+              <div class="tempo-dial">
+                <div class="tempo-face">
+                  <input type="number" id="bpm" aria-label="Tempo in beats per minute" min="20" max="300" step="1" inputmode="numeric" value="120">
+                  <span class="bpm-unit" aria-hidden="true">BPM</span>
+                  <span class="tempo-name" id="tempo-name">Allegro</span>
+                </div>
+              </div>
+              <button type="button" class="step" id="faster" aria-label="Increase tempo by one BPM">+</button>
+            </div>
+            <div class="tempo-adjust">
+              <div class="tempo-scale">
+                <span aria-hidden="true">20</span>
+                <input type="range" id="tempo-range" aria-label="Adjust tempo in beats per minute" min="20" max="300" value="120">
+                <span aria-hidden="true">300</span>
+              </div>
+              <p id="trainer-tempo" class="trainer-tempo" hidden></p>
+              <div class="transport">
+                <button type="button" class="tap-button" id="tap"><span class="tap-icon" aria-hidden="true"></span> Tap tempo</button>
+                <button type="button" class="start-button" id="transport"><span class="transport-icon" aria-hidden="true"></span><span id="transport-text">Start</span></button>
+              </div>
+              <p class="keyboard-hint"><kbd>Space</kbd> Start / Stop</p>
+            </div>
+            <p class="feedback" id="audio-message" role="alert" hidden></p>
+          </section>
+
+          <section class="panel rhythm-panel" aria-labelledby="rhythm-heading">
+            <div class="panel-heading">
+              <h2 id="rhythm-heading">Rhythm</h2>
+              <span class="meter-summary" id="meter-summary">4/4</span>
+            </div>
+            <div class="accent-heading">
+              <h3 id="accents-heading">Beat accents</h3>
+              <button type="button" class="text-button" id="reset-accents">Reset accents</button>
+            </div>
+            <div class="beat-grid" id="beat-grid" role="group" aria-labelledby="accents-heading" aria-describedby="accent-help"></div>
+            <p class="accent-help" id="accent-help">Tap a beat to change its accent.</p>
+            <ul class="accent-key" aria-label="Accent levels">
+              <li data-level="2"><span aria-hidden="true"></span> Strong</li>
+              <li data-level="1"><span aria-hidden="true"></span> Medium</li>
+              <li data-level="0"><span aria-hidden="true"></span> Normal</li>
+              <li data-level="3"><span aria-hidden="true"></span> Silent</li>
+            </ul>
+            <div class="rhythm-settings">
+              <fieldset class="time-signature">
+                <legend>Time signature</legend>
+                <div class="meter-fields">
+                  <select id="beats" aria-label="Beats per bar"></select>
+                  <span aria-hidden="true">/</span>
+                  <select id="unit" aria-label="Written beat">
+                    <option value="2">2</option><option value="4">4</option>
+                    <option value="8">8</option><option value="16">16</option>
+                  </select>
+                </div>
+              </fieldset>
+              <label class="field">
+                <span>Subdivision</span>
+                <select id="subdivisions">
+                  <option value="1">None</option>
+                  <option value="2">2 per beat</option>
+                  <option value="3">3 per beat</option>
+                  <option value="4">4 per beat</option>
+                </select>
+              </label>
+              <label class="field" id="pulse-field" hidden>
+                <span>Tempo pulse</span>
+                <select id="pulse"><option value="grouped">Dotted quarter</option><option value="written">Eighth note</option></select>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <aside class="settings-stack" aria-label="Metronome settings">
+          <section class="panel" aria-labelledby="sound-heading">
+            <div class="panel-heading"><h2 id="sound-heading">Sound</h2></div>
+            <fieldset>
+              <legend>Click sound</legend>
+              <div class="segmented">
+                <label><input type="radio" name="sound" value="wood"><span>Wood</span></label>
+                <label><input type="radio" name="sound" value="click"><span>Click</span></label>
+                <label><input type="radio" name="sound" value="beep"><span>Beep</span></label>
+              </div>
+            </fieldset>
+            <div class="volume-field">
+              <div class="volume-heading"><label for="volume">Volume</label><output id="volume-value" for="volume">75%</output></div>
+              <div class="volume-control">
+                <input type="range" id="volume" min="0" max="100" value="75">
+                <button type="button" class="mute-button" id="mute" aria-pressed="false">Mute</button>
+              </div>
+            </div>
+            <label class="field audio-mode">
+              <span>Playback mode</span>
+              <select id="audio-mode" aria-describedby="audio-mode-help">
+                <option value="background">Background playback priority</option>
+                <option value="mix">Mix with other audio</option>
+              </select>
+            </label>
+            <p class="field-help" id="audio-mode-help">Favors keeping the beat going when you switch apps or tabs.</p>
+          </section>
+
+          <section class="panel" aria-labelledby="practice-heading">
+            <div class="panel-heading"><h2 id="practice-heading">Practice</h2></div>
+            <label class="field">
+              <span>Count-in</span>
+              <select id="count-in"><option value="0">Off</option><option value="1">1 bar</option><option value="2">2 bars</option></select>
+            </label>
+            <label class="trainer-switch">
+              <span>Tempo trainer</span>
+              <input type="checkbox" id="trainer-enabled" role="switch">
+            </label>
+            <div id="trainer-fields" class="trainer-fields" hidden>
+              <label class="field"><span>Increase by</span><span class="with-unit"><input type="number" id="trainer-step" min="1" max="20" inputmode="numeric"><span>BPM</span></span></label>
+              <label class="field"><span>Every</span><span class="with-unit"><input type="number" id="trainer-bars" min="1" max="32" inputmode="numeric"><span>bars</span></span></label>
+              <label class="field"><span>Target tempo</span><span class="with-unit"><input type="number" id="trainer-target" min="20" max="300" inputmode="numeric"><span>BPM</span></span></label>
+            </div>
+            <p class="field-help" id="practice-help">Raise your tempo gradually as you play.</p>
+          </section>
+        </aside>
+      </main>
+      <p id="storage-message" class="storage-message" role="status" hidden></p>
+
+      <dialog id="presets-dialog" aria-labelledby="presets-title">
+        <div class="panel-heading">
+          <h2 id="presets-title">Presets</h2>
+          <button type="button" class="close-button" id="close-presets" aria-label="Close presets">×</button>
+        </div>
+        <form id="preset-form">
+          <label class="field" for="preset-name"><span>Preset name</span></label>
+          <div class="preset-form-row">
+            <input type="text" id="preset-name" maxlength="60" placeholder="e.g. Warm-up in 6/8" required>
+            <button type="submit" class="compact-primary" id="save-preset">Save setup</button>
+          </div>
+          <button type="button" class="text-button" id="cancel-rename" hidden>Cancel rename</button>
+        </form>
+        <p id="preset-message" class="field-help" role="status"></p>
+        <ul id="preset-list" class="preset-list"></ul>
+      </dialog>
+    </app-root>
   </body>
 </html>

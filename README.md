@@ -1,29 +1,33 @@
-# Mobile-first static web app starter
+# Metronome
 
-A blank, installable mobile-first starter with a native `<app-root>` component and offline support. Clone the repository to start a project, or select **Use this template** on GitHub when that option is available.
+A mobile-first, installable practice metronome. Set the tempo, choose a meter, and tap the numbered pads to program accents. Use named presets to save setups for different exercises or pieces.
 
-## Develop locally
+- Enter 20–300 BPM directly, use the slider and step buttons, or tap in time.
+- Set each written beat to normal, medium, strong, or silent. Choose subdivisions and switch between dotted-quarter and eighth-note tempo pulses in compound meters.
+- Choose a click sound, dial in volume, and add a count-in or tempo trainer.
+- Switch browser tabs or apps while playback continues where supported. Choose **Mix with other audio** in Sound to practice alongside a backing track on devices that support mixing. If the browser interrupts playback, press **Start** again.
 
-Run these commands from the repository root. To install the configured Node 26 LTS version with nvm, run `nvm install` first.
+On a keyboard, use **Space** for Start/Stop when a control is out of focus. Press **Tab** to reach the tap-tempo button and other controls.
+
+## Develop and test
+
+Use Node 26 and npm from the repository root.
 
 ```sh
-nvm use
-npm install
+npm ci
 npm run dev
+node --test
 ```
 
-Open the local URL printed by Vite. The starter page is blank and reloads as you edit it. The service worker registers only in production builds.
+Open the local URL printed by Vite. Audio needs a browser with AudioWorklet support and a secure context. Localhost qualifies for development.
 
-## Start building
+## Build, preview, and install
 
-Set your page title and language in [index.html](index.html), then build your app in [app.js](app.js). Start with the narrow layout and follow the [mobile-first guidance](AGENTS.md#mobile-first-design). Use the [spec](docs/spec.md) and [roadmap](docs/roadmap.md) to document your project and track progress.
+```sh
+npm run build
+npm run preview
+```
 
-## Build and preview
+Deploy the contents of `dist/` to an HTTPS static host at the site root or a subpath. On supported browsers, use **Install app** or **Add to Home Screen**. After the first online load completes, the app and its audio engine are available offline. Settings and presets stay in the current browser. New builds take effect after existing app windows close.
 
-Run `npm run build` to generate the static site in `dist/` and `npm run preview` to preview that build locally. Deploy the contents of `dist/` to a static host at the site root or under a subpath.
-
-## Install and customize
-
-The production build is a progressive web app. Serve it over HTTPS, or preview it on localhost, then use the browser’s **Install app** or **Add to Home Screen** action. After the first successful load caches the build, the app shell reopens offline. New builds take effect after open app windows close.
-
-Update the page title and theme color in `index.html` and the names and colors in `public/manifest.webmanifest`. Replace the placeholder PNG icons in `public/icons/`, keeping the listed sizes or updating the references. Use a full-bleed background and keep the main mark centered inside the maskable icon’s safe area. Keep the manifest, service worker, and asset paths relative to support root and subpath hosting.
+See the [specification](docs/spec.md) and [roadmap](docs/roadmap.md) for the behavior and verification checklist.

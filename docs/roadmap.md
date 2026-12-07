@@ -1,10 +1,11 @@
 # Roadmap
 
-- [x] Add the blank HTML shell and register the root web component.
-- [x] Document how to create and preview a project from the template.
-- [x] Verify the starter over HTTP at a site root and under a subpath.
-- [x] Add the npm workflow and document local development and deployment.
-- [x] Verify a clean npm install, the Vite dev and preview servers, and the static build at a root and a subpath.
-- [x] Add mobile-first layout, interaction, and testing guidance.
-- [x] Provide an installable manifest, placeholder icons, and an offline app shell.
-- [x] Verify the production PWA at a site root and under a subpath.
+- [x] Build the mobile-first tempo, transport, rhythm, sound, and practice controls.
+- [x] Add sample-clock playback, multiple accent levels, subdivisions, and compound tempo pulses.
+- [x] Add tap tempo, count-in, automatic tempo increases, and named presets.
+- [x] Support best-effort background playback and audio mixing, with interruption recovery.
+- [x] Brand the installable app and cache the playback engine for offline use.
+- [x] Add timing regression checks for accents, subdivisions, practice modes, and live changes.
+- [x] Verify the production app and offline playback at the site root and under a subpath.
+- [x] Check keyboard controls, narrow and wide phone layouts, landscape, desktop, and Chrome tab switching.
+- [ ] Verify app switching, screen lock, audio mixing, and on-screen keyboard behavior on physical Android and iOS devices.

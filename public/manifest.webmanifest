@@ -1,13 +1,13 @@
 {
   "id": "./",
-  "name": "App",
-  "short_name": "App",
+  "name": "Metronome",
+  "short_name": "Metronome",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f8fc",
-  "theme_color": "#f7f8fc",
+  "background_color": "#101319",
+  "theme_color": "#101319",
   "icons": [
     {
       "src": "icons/icon-192.png",
