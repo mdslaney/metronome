@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { audioSettings, normalize } from '../settings.js';
+import { audioSettings, changeDrumSteps, drumPattern, DRUM_VOICES, normalize } from '../settings.js';
 
 const SAMPLE_RATE = 48000;
 let Processor;
@@ -20,21 +20,26 @@ function renderSession(overrides = {}) {
   processor.startClick = () => {
     const frame = Math.round(processor.nextFrame);
     startClick();
-    clicks.push({ frame, peak: processor.click
-      ? processor.click.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0)
-      : 0 });
+    clicks.push({
+      frame,
+      peak: processor.click ? processor.click.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0) : 0,
+      hits: processor.drumVoices?.filter(({ index }) => index === 0).map(({ id }) => id),
+    });
   };
   let renderedFrames = 0;
   return {
     processor,
     clicks,
     renderThrough(end) {
+      let peak = 0;
       while (renderedFrames <= end) {
         globalThis.currentFrame = renderedFrames;
         const block = new Float32Array(128);
         processor.process([], [[block]]);
+        for (const sample of block) peak = Math.max(peak, Math.abs(sample));
         renderedFrames += block.length;
       }
+      return peak;
     },
     change(next) {
       processor.port.onmessage({ data: { type: 'settings', settings: audioSettings(normalize(next)) } });
@@ -127,4 +132,43 @@ test('gap training mutes full bars without losing the beat or excluding them fro
   assert.deepEqual(session.processor.reports.map(({ bar, silent, bpm }) => [bar, silent, bpm]),
     [[-1, false, 120], [0, false, 120], [1, true, 120], [2, true, 140], [3, false, 140]]);
   assert.deepEqual(session.clicks.map(({ peak }) => peak > 0), [true, false, true, true, false, false, false, false, true]);
+});
+
+test('drum tracks fire together, clip-free, and silent bars cut ringing tails', () => {
+  const settings = {
+    mode: 'drums', bpm: 125, meter: { beats: 1, unit: 4 }, countIn: 1,
+    drums: {
+      steps: 4,
+      tracks: Object.fromEntries(DRUM_VOICES.map(({ id }) => [id, [15]])),
+    },
+    gap: { enabled: true, audibleBars: 1, silentBars: 1 },
+  };
+  const session = renderSession(settings);
+  assert.ok(session.renderThrough(23039) > 0, 'Count-in click is audible');
+  assert.deepEqual(session.clicks.map(({ hits }) => hits), [[], [], [], []]);
+  const peak = session.renderThrough(46079);
+  assert.ok(peak > 0.1 && peak < 1, 'Drum mix has headroom');
+  assert.deepEqual(session.clicks[4].hits, DRUM_VOICES.map(({ id }) => id));
+  assert.equal(session.clicks[4].peak, 0, 'Drum patterns contain only drum voices');
+  assert.equal(session.renderThrough(69119), 0, 'Gap begins with full silence');
+  assert.ok(session.renderThrough(74879) > 0, 'The next audible bar restores the rhythm');
+});
+
+test('drum edits take effect on the next step and step counts change on the next bar', () => {
+  const settings = { mode: 'drums', bpm: 125, meter: { beats: 1, unit: 4 }, swing: 75 };
+  const tracks = drumPattern(1, 4, false);
+  const session = renderSession({ ...settings, drums: { steps: 4, tracks } });
+  session.renderThrough(0);
+  tracks.snare[0] = 2;
+  session.change({ ...settings, drums: { steps: 4, tracks } });
+  session.renderThrough(8640);
+  assert.equal(session.clicks[1].frame, 8640);
+  assert.deepEqual(session.clicks[1].hits, ['snare']);
+
+  const drums = changeDrumSteps({ steps: 4, tracks }, 2);
+  assert.equal(drums.tracks.snare[0], 2);
+  session.change({ ...settings, drums });
+  session.renderThrough(40320);
+  assert.deepEqual(session.clicks.map(({ frame }) => frame), [0, 8640, 11520, 20160, 23040, 40320]);
+  assert.deepEqual(session.clicks[5].hits, ['snare']);
 });

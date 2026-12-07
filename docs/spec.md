@@ -21,6 +21,14 @@
 - The trainer increases tempo by 1–20 BPM after each interval of 1–32 full practice bars. It caps increases at the target and continues playing there. At or above the target, the current tempo holds. Manual tempo edits reset the trainer interval from the next full bar. The saved starting tempo stays at the last manually chosen value.
 - The gap trainer alternates 1–32 audible bars and 1–32 silent bars after the count-in. It defaults to off with four audible bars and one silent bar configured. During gaps, hide the beat marker and mute every click while keeping the clock and tempo trainer running. Save gap settings with presets and apply them on the next Start.
 
+## Drum mode
+
+- Switch between metronome clicks and a repeating drum pattern in Rhythm. A mode switch stops playback. Both modes share tempo, meter, pulse, swing, volume, audio mode, and practice controls.
+- Edit kick, snare, closed hi-hat, open hi-hat, low tom, and high tom in a scrollable grid with 1–4 steps per written beat. Default to four steps and a starter beat. Offer an empty pattern and a starter beat. With keyboard focus in the grid, arrow keys move between pads and Space toggles the focused pad.
+- Each step can trigger any combination of synthesized drum voices. Hit changes apply at the next step. Meter and step-count changes apply at the next bar. Changing the step count moves hits to the closest step in the same written beat. Changing the meter preserves hits on shared beats and adds blank beats when needed.
+- Apply swing to pairs of steps when the drum grid has two or four steps per beat. Use metronome clicks for the count-in and the drum pattern afterward. During gap training, suppress drum hits and tails and hide the step marker until the gap ends.
+- Restore the rhythm mode and drum pattern with the last setup and named presets.
+
 ## Interface and persistence
 
 - Use a single column and a fixed transport on phones and a two-column layout on wider screens. Give touch controls visible focus, clear labels, and a visual beat marker. Space starts and stops playback when a control is out of focus.

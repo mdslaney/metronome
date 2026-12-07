@@ -24,6 +24,41 @@ function makeClicks() {
   ]));
 }
 
+function makeDrumVoices() {
+  const sounds = {
+    kick: [0.29, 0.39, (t) => Math.sin(2 * Math.PI * (48 * t + 2.6 * (1 - Math.exp(-t / 0.024))))],
+    snare: [0.19, 0.20, (t, noise) => 0.7 * noise + 0.3 * Math.sin(2 * Math.PI * 182 * t)],
+    closedHat: [0.06, 0.08, hatTone],
+    openHat: [0.33, 0.08, hatTone],
+    lowTom: [0.32, 0.12, (t) => tomTone(t, 95)],
+    highTom: [0.24, 0.10, (t) => tomTone(t, 154)],
+  };
+  return Object.entries(sounds).map(([id, [duration, volume, tone]]) => {
+    let seed = 313;
+    let previousNoise = 0;
+    const samples = Float32Array.from({ length: Math.floor(sampleRate * duration) }, (_, index) => {
+      const t = index / sampleRate;
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const noise = seed / 2147483648 - 1;
+      const treble = (noise - previousNoise) / 2;
+      previousNoise = noise;
+      const attack = Math.min(1, t / 0.001);
+      const decay = (1 - t / duration) ** 4;
+      return volume * attack * decay * tone(t, noise, treble);
+    });
+    return { id, samples, index: samples.length };
+  });
+}
+
+function hatTone(t, _noise, treble) {
+  return 0.8 * treble + 0.2 * Math.sin(2 * Math.PI * 3820 * t) * Math.sin(2 * Math.PI * 5290 * t);
+}
+
+function tomTone(t, pitch) {
+  const phase = 2 * Math.PI * (pitch * t + 0.9 * (1 - Math.exp(-t / 0.035)));
+  return 0.85 * Math.sin(phase) + 0.15 * Math.sin(1.57 * phase);
+}
+
 class MetronomeProcessor extends AudioWorkletProcessor {
   constructor({ processorOptions: { settings, report } }) {
     super();
@@ -31,6 +66,7 @@ class MetronomeProcessor extends AudioWorkletProcessor {
     this.requested = settings;
     this.reporting = report;
     this.clicks = makeClicks();
+    this.drumVoices = settings.mode === 'drums' ? makeDrumVoices() : undefined;
     this.bpm = settings.bpm;
     this.bar = 0 - settings.countIn;
     this.beat = 0;
@@ -60,6 +96,8 @@ class MetronomeProcessor extends AudioWorkletProcessor {
       pulseBeats: pattern.pulseBeats,
       trainer: current.trainer,
       gap: current.gap,
+      mode: current.mode,
+      drums: structure.drums,
     };
 
     const { trainer } = this.active;
@@ -76,22 +114,35 @@ class MetronomeProcessor extends AudioWorkletProcessor {
   startClick() {
     if (this.subdivision === 0) this.applySettings();
 
-    const { meter, pulseBeats, subdivisions, swing, accents, countInAccents, sound, gap } = this.active;
+    const { meter, pulseBeats, swing, accents, countInAccents, sound, gap, mode, drums } = this.active;
+    const drumming = mode === 'drums';
+    const subdivisions = drumming ? drums.steps : this.active.subdivisions;
     const countingIn = this.bar < 0;
-    const silent = !countingIn && gap.enabled && this.bar % (gap.audibleBars + gap.silentBars) >= gap.audibleBars;
+    const silent = !countingIn && gap.enabled &&
+      this.bar % (gap.audibleBars + gap.silentBars) >= gap.audibleBars;
     let accent = SUBDIVISION;
     if (this.subdivision === 0) {
       accent = (countingIn ? countInAccents : accents)[this.beat];
-      this.position = { bar: this.bar, beat: this.beat, bpm: this.bpm, beats: meter.beats, silent };
-      if (this.reporting) this.port.postMessage(this.position);
     } else if (countingIn) {
       accent = SILENT;
     }
+    if (drumming && !countingIn) {
+      this.triggerDrums(silent);
+      accent = SILENT;
+    }
+    if (this.subdivision === 0 || (drumming && !silent && !countingIn)) {
+      this.position = {
+        bar: this.bar, beat: this.beat, bpm: this.bpm, beats: meter.beats, silent,
+        step: this.subdivision, steps: subdivisions,
+      };
+      if (this.reporting) this.port.postMessage(this.position);
+    }
     this.click = silent || accent === SILENT ? undefined : this.clicks[sound][accent];
     this.clickIndex = 0;
-    const firstHalf = swing / 100;
-    const fraction = subdivisions === 2
-      ? (this.subdivision === 0 ? firstHalf : 1 - firstHalf)
+    const swingPair = subdivisions === 2 || (drumming && subdivisions === 4);
+    const swingInterval = (this.subdivision % 2 === 0 ? swing : 100 - swing) / 100;
+    const fraction = swingPair
+      ? swingInterval * 2 / subdivisions
       : 1 / subdivisions;
     this.nextFrame += sampleRate * 60 / (this.bpm * pulseBeats) * fraction;
 
@@ -106,6 +157,22 @@ class MetronomeProcessor extends AudioWorkletProcessor {
     }
   }
 
+  triggerDrums(silent) {
+    const { meter, drums } = this.requested;
+    const current = this.active.meter;
+    if (current.beats === meter.beats && current.unit === meter.unit && this.active.drums.steps === drums.steps) {
+      this.active.drums = drums;
+    }
+    const { tracks } = this.active.drums;
+    for (const voice of this.drumVoices) {
+      if (silent) {
+        voice.index = voice.samples.length;
+      } else if (tracks[voice.id][this.beat] & (1 << this.subdivision)) {
+        voice.index = 0;
+      }
+    }
+  }
+
   process(_inputs, outputs) {
     const channel = outputs[0][0];
     this.nextFrame ??= currentFrame;
@@ -114,6 +181,14 @@ class MetronomeProcessor extends AudioWorkletProcessor {
       if (this.click && this.clickIndex < this.click.length) {
         channel[index] = this.click[this.clickIndex];
         this.clickIndex += 1;
+      }
+      if (this.drumVoices) {
+        for (const voice of this.drumVoices) {
+          if (voice.index < voice.samples.length) {
+            channel[index] += voice.samples[voice.index];
+            voice.index += 1;
+          }
+        }
       }
     }
     return true;

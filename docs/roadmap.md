@@ -11,4 +11,5 @@
 - [x] Add system media controls for play, pause, and stop where supported.
 - [x] Add adjustable swing for two subdivisions per beat.
 - [x] Add repeatable audible and silent bars with the gap trainer.
+- [x] Add a configurable six-voice drum sequencer as a second rhythm mode.
 - [ ] Verify app switching, screen lock, audio mixing, and on-screen keyboard behavior on physical Android and iOS devices.

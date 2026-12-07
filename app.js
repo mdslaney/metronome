@@ -1,6 +1,7 @@
 import './pwa.js';
+import './drum-grid.js';
 import { MetronomeAudio } from './audio.js';
-import { ACCENTS, clampBpm, defaultAccents, isCompound, normalize } from './settings.js';
+import { ACCENTS, changeDrumSteps, clampBpm, defaultAccents, drumPattern, isCompound, normalize } from './settings.js';
 import { deletePreset, listPresets, readSettings, renamePreset, savePreset, saveSettings } from './storage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -60,6 +61,7 @@ class AppRoot extends HTMLElement {
     $('swing').addEventListener('input', (event) => this.update({ swing: event.target.valueAsNumber }));
     $('pulse').addEventListener('change', (event) => this.update({ pulse: event.target.value }));
     $('reset-accents').addEventListener('click', () => this.update({ accents: defaultAccents(this.settings.meter) }));
+    this.bindDrums();
     $('audio-mode').addEventListener('change', (event) => this.update({ audioMode: event.target.value }));
     $('count-in').addEventListener('change', (event) => this.update({ countIn: Number(event.target.value) }));
     for (const [setting, fields] of Object.entries(PRACTICE_FIELDS)) {
@@ -118,6 +120,31 @@ class AppRoot extends HTMLElement {
     this.update({ meter, accents: defaultAccents(meter) });
   }
 
+  bindDrums() {
+    for (const input of this.querySelectorAll('input[name="rhythm-mode"]')) {
+      input.addEventListener('change', () => {
+        this.stop();
+        this.update({ mode: input.value });
+      });
+    }
+    $('drum-steps').addEventListener('change', (event) => {
+      this.update({ drums: changeDrumSteps(this.settings.drums, Number(event.target.value)) });
+    });
+    $('starter-beat').addEventListener('click', () => this.resetDrums(true));
+    $('clear-drums').addEventListener('click', () => this.resetDrums(false));
+    $('drum-grid').addEventListener('hit-change', ({ detail: { id, beat, step } }) => {
+      const drums = this.settings.drums;
+      const track = drums.tracks[id].slice();
+      track[beat] ^= 1 << step;
+      this.update({ drums: { ...drums, tracks: { ...drums.tracks, [id]: track } } });
+    });
+  }
+
+  resetDrums(starter) {
+    const { drums: { steps }, meter: { beats } } = this.settings;
+    this.update({ drums: { steps, tracks: drumPattern(beats, steps, starter) } });
+  }
+
   changePractice(setting, change) {
     this.update({ [setting]: { ...this.settings[setting], ...change } });
   }
@@ -144,7 +171,9 @@ class AppRoot extends HTMLElement {
     $('pulse-field').hidden = !isCompound(meter);
     $('pulse').value = pulse;
     $('subdivisions').value = subdivisions;
-    $('swing-field').hidden = subdivisions !== 2;
+    const drumming = this.settings.mode === 'drums';
+    const steps = this.settings.drums.steps;
+    $('swing-field').hidden = drumming ? steps !== 2 && steps !== 4 : subdivisions !== 2;
     $('swing').value = swing;
     $('swing').style.setProperty('--fill', `${(swing - 50) * 4}%`);
     $('swing-value').textContent = swing === 50 ? 'Straight' : `${swing}:${100 - swing}`;
@@ -164,6 +193,20 @@ class AppRoot extends HTMLElement {
     for (const input of this.querySelectorAll('input[name="sound"]')) input.checked = input.value === sound;
     this.renderHints();
     this.renderPads();
+    this.renderDrums(drumming);
+  }
+
+  renderDrums(drumming) {
+    for (const input of this.querySelectorAll('input[name="rhythm-mode"]')) {
+      input.checked = input.value === this.settings.mode;
+    }
+    $('accent-editor').hidden = drumming;
+    $('drum-editor').hidden = !drumming;
+    $('subdivision-field').hidden = drumming;
+    $('drum-steps-field').hidden = !drumming;
+    $('drum-steps').value = this.settings.drums.steps;
+    $('click-sound-label').textContent = drumming ? 'Count-in sound' : 'Click sound';
+    if (drumming) $('drum-grid').setPattern(this.settings.drums, this.settings.meter.beats);
   }
 
   renderHints() {
@@ -242,7 +285,7 @@ class AppRoot extends HTMLElement {
       pause: () => {
         if (this.session !== 'playing') return;
         this.session = 'paused';
-        this.highlightPad();
+        this.clearPosition();
         this.renderTransport();
         this.audio.pause();
       },
@@ -262,7 +305,7 @@ class AppRoot extends HTMLElement {
     this.transportRequest += 1;
     this.audio.stop();
     this.session = 'idle';
-    this.highlightPad();
+    this.clearPosition();
     $('trainer-tempo').hidden = true;
     this.renderTransport();
   }
@@ -299,10 +342,24 @@ class AppRoot extends HTMLElement {
     this.activePad = pad;
   }
 
-  showPosition({ bar, beat, bpm, beats, silent }) {
+  clearPosition() {
+    this.highlightPad();
+    $('drum-grid').showStep();
+  }
+
+  showPosition({ bar, beat, bpm, beats, silent, step, steps }) {
     if (this.session !== 'playing') return;
-    const pads = $('beat-grid').children;
-    this.highlightPad(!silent && pads.length === beats ? pads[beat] : undefined);
+    if (this.settings.mode === 'drums') {
+      const drumGrid = $('drum-grid');
+      if (silent || drumGrid.beats !== beats || drumGrid.steps !== steps) {
+        drumGrid.showStep();
+      } else {
+        drumGrid.showStep(beat, step);
+      }
+    } else {
+      const pads = $('beat-grid').children;
+      this.highlightPad(!silent && pads.length === beats ? pads[beat] : undefined);
+    }
     this.setActivity(bar < 0 ? 'Count-in' : silent ? 'Silent gap' : 'Playing');
     $('trainer-tempo').hidden = bpm === this.settings.bpm;
     $('trainer-tempo').textContent = `Playing at ${bpm} BPM`;
@@ -377,7 +434,8 @@ class AppRoot extends HTMLElement {
       });
       load.className = 'preset-load';
       const details = document.createElement('small');
-      details.textContent = `${preset.settings.bpm} BPM · ${preset.settings.meter.beats}/${preset.settings.meter.unit}`;
+      const { bpm, meter, mode } = preset.settings;
+      details.textContent = `${bpm} BPM · ${meter.beats}/${meter.unit}${mode === 'drums' ? ' · Drums' : ''}`;
       load.append(details);
       const rename = this.presetButton('Rename', `Rename ${preset.name}`, () => {
         this.editingPreset = preset;

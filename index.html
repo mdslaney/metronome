@@ -58,18 +58,38 @@
               <h2 id="rhythm-heading">Rhythm</h2>
               <span class="meter-summary" id="meter-summary">4/4</span>
             </div>
-            <div class="accent-heading">
-              <h3 id="accents-heading">Beat accents</h3>
-              <button type="button" class="text-button" id="reset-accents">Reset accents</button>
+            <fieldset class="rhythm-mode">
+              <legend class="visually-hidden">Rhythm mode</legend>
+              <div class="segmented">
+                <label><input type="radio" name="rhythm-mode" value="metronome" checked><span>Metronome</span></label>
+                <label><input type="radio" name="rhythm-mode" value="drums"><span>Drums</span></label>
+              </div>
+            </fieldset>
+            <div id="accent-editor">
+              <div class="accent-heading">
+                <h3 id="accents-heading">Beat accents</h3>
+                <button type="button" class="text-button" id="reset-accents">Reset accents</button>
+              </div>
+              <div class="beat-grid" id="beat-grid" role="group" aria-labelledby="accents-heading" aria-describedby="accent-help"></div>
+              <p class="accent-help" id="accent-help">Tap a beat to change its accent.</p>
+              <ul class="accent-key" aria-label="Accent levels">
+                <li data-level="2"><span aria-hidden="true"></span> Strong</li>
+                <li data-level="1"><span aria-hidden="true"></span> Medium</li>
+                <li data-level="0"><span aria-hidden="true"></span> Normal</li>
+                <li data-level="3"><span aria-hidden="true"></span> Silent</li>
+              </ul>
             </div>
-            <div class="beat-grid" id="beat-grid" role="group" aria-labelledby="accents-heading" aria-describedby="accent-help"></div>
-            <p class="accent-help" id="accent-help">Tap a beat to change its accent.</p>
-            <ul class="accent-key" aria-label="Accent levels">
-              <li data-level="2"><span aria-hidden="true"></span> Strong</li>
-              <li data-level="1"><span aria-hidden="true"></span> Medium</li>
-              <li data-level="0"><span aria-hidden="true"></span> Normal</li>
-              <li data-level="3"><span aria-hidden="true"></span> Silent</li>
-            </ul>
+            <div id="drum-editor" hidden>
+              <div class="accent-heading drum-heading">
+                <h3>Drum pattern</h3>
+                <div class="drum-actions">
+                  <button type="button" class="text-button" id="starter-beat">Starter beat</button>
+                  <button type="button" class="text-button" id="clear-drums">Clear</button>
+                </div>
+              </div>
+              <drum-grid id="drum-grid" aria-describedby="drum-help"></drum-grid>
+              <p class="accent-help" id="drum-help">Tap steps to add or remove hits. Scroll sideways for more beats.</p>
+            </div>
             <div class="rhythm-settings">
               <fieldset class="time-signature">
                 <legend>Time signature</legend>
@@ -82,7 +102,7 @@
                   </select>
                 </div>
               </fieldset>
-              <label class="field">
+              <label class="field" id="subdivision-field">
                 <span>Subdivision</span>
                 <select id="subdivisions">
                   <option value="1">None</option>
@@ -90,6 +110,10 @@
                   <option value="3">3 per beat</option>
                   <option value="4">4 per beat</option>
                 </select>
+              </label>
+              <label class="field" id="drum-steps-field" hidden>
+                <span>Steps per beat</span>
+                <select id="drum-steps"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
               </label>
               <label class="field" id="pulse-field" hidden>
                 <span>Tempo pulse</span>
@@ -107,7 +131,7 @@
           <section class="panel" aria-labelledby="sound-heading">
             <div class="panel-heading"><h2 id="sound-heading">Sound</h2></div>
             <fieldset>
-              <legend>Click sound</legend>
+              <legend id="click-sound-label">Click sound</legend>
               <div class="segmented">
                 <label><input type="radio" name="sound" value="wood"><span>Wood</span></label>
                 <label><input type="radio" name="sound" value="click"><span>Click</span></label>
