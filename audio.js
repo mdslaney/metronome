@@ -9,11 +9,26 @@ function setAudioSession(type) {
   }
 }
 
+async function waitForAudio(operation) {
+  let timeout;
+  try {
+    return await Promise.race([
+      operation,
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(new Error('Audio start timed out')), 4000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export class MetronomeAudio {
   #context;
   #node;
   #gain;
   #generation = 0;
+  #paused = false;
 
   constructor(onBeat, onInterrupted) {
     this.onBeat = onBeat;
@@ -22,7 +37,6 @@ export class MetronomeAudio {
 
   async start(getSettings) {
     const generation = ++this.#generation;
-    let timeout;
     try {
       const settings = getSettings();
       const context = new AudioContext({ latencyHint: 'interactive' });
@@ -30,14 +44,11 @@ export class MetronomeAudio {
       if (!context.audioWorklet) throw new Error('AudioWorklet is unavailable');
       setAudioSession(settings.audioMode === 'mix' ? 'ambient' : 'playback');
       context.addEventListener('statechange', () => {
-        if (this.#context === context && this.#node && context.state !== 'running') this.#interrupt();
+        if (this.#context === context && this.#node && !this.#paused && context.state !== 'running') {
+          this.#interrupt();
+        }
       });
-      await Promise.race([
-        Promise.all([context.resume(), context.audioWorklet.addModule(processorUrl)]),
-        new Promise((_, reject) => {
-          timeout = setTimeout(() => reject(new Error('Audio start timed out')), 4000);
-        }),
-      ]);
+      await waitForAudio(Promise.all([context.resume(), context.audioWorklet.addModule(processorUrl)]));
       if (generation !== this.#generation) return false;
       if (context.state !== 'running') throw new Error('Audio is interrupted');
 
@@ -62,9 +73,27 @@ export class MetronomeAudio {
       if (generation !== this.#generation) return false;
       this.stop();
       throw error;
-    } finally {
-      clearTimeout(timeout);
     }
+  }
+
+  async pause() {
+    const context = this.#context;
+    this.#paused = true;
+    try {
+      await context.suspend();
+    } catch {
+      if (this.#context === context) this.#interrupt();
+    }
+  }
+
+  async resume() {
+    const context = this.#context;
+    await waitForAudio(context.resume());
+    if (this.#context !== context) return false;
+    if (context.state !== 'running') throw new Error('Audio is interrupted');
+    this.#paused = false;
+    this.visibilityChanged();
+    return true;
   }
 
   update(settings) {
@@ -75,7 +104,7 @@ export class MetronomeAudio {
 
   visibilityChanged() {
     if (!this.#node) return;
-    if (this.#context.state !== 'running') {
+    if (!this.#paused && this.#context.state !== 'running') {
       this.#interrupt();
       return;
     }
@@ -84,6 +113,7 @@ export class MetronomeAudio {
 
   stop() {
     this.#generation += 1;
+    this.#paused = false;
     const context = this.#context;
     this.#context = undefined;
     if (this.#node) {

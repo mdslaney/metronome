@@ -6,6 +6,7 @@ A mobile-first, installable practice metronome. Set the tempo, choose a meter, a
 - Set each written beat to normal, medium, strong, or silent. Choose subdivisions and switch between dotted-quarter and eighth-note tempo pulses in compound meters.
 - Choose a click sound, dial in volume, and add a count-in or tempo trainer.
 - Switch browser tabs or apps while playback continues where supported. Choose **Mix with other audio** in Sound to practice alongside a backing track on devices that support mixing. If the browser interrupts playback, press **Start** again.
+- Use system media controls to pause, resume, or stop playback on supported browsers and devices.
 
 On a keyboard, use **Space** for Start/Stop when a control is out of focus. Press **Tab** to reach the tap-tempo button and other controls.
 

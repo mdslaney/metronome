@@ -8,4 +8,5 @@
 - [x] Add timing regression checks for accents, subdivisions, practice modes, and live changes.
 - [x] Verify the production app and offline playback at the site root and under a subpath.
 - [x] Check keyboard controls, narrow and wide phone layouts, landscape, desktop, and Chrome tab switching.
+- [x] Add system media controls for play, pause, and stop where supported.
 - [ ] Verify app switching, screen lock, audio mixing, and on-screen keyboard behavior on physical Android and iOS devices.

@@ -73,6 +73,7 @@ class AppRoot extends HTMLElement {
     document.addEventListener('visibilitychange', () => this.audio.visibilityChanged());
     window.addEventListener('pagehide', () => this.stop());
     document.addEventListener('keydown', (event) => this.handleShortcut(event));
+    this.bindMediaControls();
     this.bindPresets();
     this.renderSettings();
     this.renderTransport();
@@ -152,7 +153,7 @@ class AppRoot extends HTMLElement {
     let modeHelp = this.settings.audioMode === 'mix'
       ? 'Plays alongside other audio on supported devices.'
       : 'Favors keeping the beat going when you switch apps or tabs.';
-    if (this.session === 'playing' && this.playingMode !== this.settings.audioMode) {
+    if (this.session !== 'idle' && this.playingMode !== this.settings.audioMode) {
       modeHelp = 'The selected mode applies on your next Start.';
     }
     $('audio-mode-help').textContent = modeHelp;
@@ -186,17 +187,18 @@ class AppRoot extends HTMLElement {
   }
 
   async togglePlayback() {
-    if (this.session !== 'idle') {
+    const resuming = this.session === 'paused';
+    if (this.session !== 'idle' && !resuming) {
       this.stop();
       return;
     }
     this.showAudioMessage('');
-    this.session = 'starting';
-    this.playingMode = this.settings.audioMode;
+    this.session = resuming ? 'resuming' : 'starting';
+    if (!resuming) this.playingMode = this.settings.audioMode;
     const request = ++this.transportRequest;
     this.renderTransport();
     try {
-      const started = await this.audio.start(() => this.settings);
+      const started = resuming ? await this.audio.resume() : await this.audio.start(() => this.settings);
       if (request !== this.transportRequest || !started) return;
       this.session = 'playing';
       this.renderTransport();
@@ -206,6 +208,37 @@ class AppRoot extends HTMLElement {
       this.showAudioMessage(window.isSecureContext && 'AudioWorkletNode' in window
         ? 'Audio could not start. Press Start to try again.'
         : 'Audio needs a supported browser and a secure connection.');
+    }
+  }
+
+  bindMediaControls() {
+    const media = navigator.mediaSession;
+    if (!media) return;
+    if ('MediaMetadata' in window) {
+      media.metadata = new MediaMetadata({
+        title: 'Metronome',
+        artwork: [{ src: new URL('./icons/icon-192.png', document.baseURI).href, sizes: '192x192', type: 'image/png' }],
+      });
+    }
+    const actions = {
+      play: () => {
+        if (this.session === 'paused' || this.session === 'idle') this.togglePlayback();
+      },
+      pause: () => {
+        if (this.session !== 'playing') return;
+        this.session = 'paused';
+        this.highlightPad();
+        this.renderTransport();
+        this.audio.pause();
+      },
+      stop: () => this.stop(),
+    };
+    for (const [action, handler] of Object.entries(actions)) {
+      try {
+        media.setActionHandler(action, handler);
+      } catch {
+        // Individual actions vary by browser.
+      }
     }
   }
 
@@ -225,10 +258,16 @@ class AppRoot extends HTMLElement {
   }
 
   renderTransport() {
-    const playing = this.session !== 'idle';
-    $('transport').classList.toggle('running', playing);
-    $('transport-text').textContent = playing ? 'Stop' : 'Start';
-    this.setActivity(this.session === 'starting' ? 'Starting…' : playing ? 'Playing' : 'Ready');
+    const { session } = this;
+    const active = session === 'playing' || session === 'starting' || session === 'resuming';
+    $('transport').classList.toggle('running', active);
+    $('transport-text').textContent = active ? 'Stop' : session === 'paused' ? 'Resume' : 'Start';
+    this.setActivity({
+      idle: 'Ready', starting: 'Starting…', resuming: 'Resuming…', paused: 'Paused', playing: 'Playing',
+    }[session]);
+    if (navigator.mediaSession) {
+      navigator.mediaSession.playbackState = session === 'playing' ? 'playing' : session === 'paused' ? 'paused' : 'none';
+    }
     this.renderHints();
   }
 
