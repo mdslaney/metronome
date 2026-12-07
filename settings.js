@@ -7,6 +7,7 @@ export const DEFAULTS = {
   meter: { beats: 4, unit: 4 },
   pulse: 'grouped',
   subdivisions: 1,
+  swing: 50,
   accents: [2, 0, 0, 0],
   sound: 'wood',
   countIn: 0,
@@ -50,6 +51,7 @@ export function normalize(value) {
     meter,
     pulse: choice(value?.pulse, ['written', 'grouped'], DEFAULTS.pulse),
     subdivisions: integer(value?.subdivisions, 1, 4, DEFAULTS.subdivisions),
+    swing: integer(value?.swing, 50, 75, DEFAULTS.swing),
     accents: defaults.map((accent, index) => Array.isArray(value?.accents)
       ? integer(value.accents[index], 0, 3, accent)
       : accent),
@@ -76,6 +78,6 @@ export function audioSettings(settings) {
 }
 
 export function presetSettings(settings) {
-  const { bpm, meter, pulse, subdivisions, accents, sound, countIn, trainer } = normalize(settings);
-  return { bpm, meter, pulse, subdivisions, accents, sound, countIn, trainer };
+  const { bpm, meter, pulse, subdivisions, swing, accents, sound, countIn, trainer } = normalize(settings);
+  return { bpm, meter, pulse, subdivisions, swing, accents, sound, countIn, trainer };
 }

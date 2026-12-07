@@ -292,7 +292,8 @@ input[type="text"] { padding-inline: 0.65rem; }
   cursor: pointer;
 }
 .segmented input:checked + span { background: #2b3925; border-color: #788c55; color: var(--accent); }
-.volume-field, .audio-mode { margin-top: 1rem; }
+.volume-field, .audio-mode, .swing-field { margin-top: 1rem; }
+#swing-value { color: var(--muted); font-variant-numeric: tabular-nums; }
 .volume-heading, .volume-control { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; }
 .volume-control { margin-top: 0.12rem; }
 .volume-heading output { color: var(--muted); font-variant-numeric: tabular-nums; }

@@ -7,6 +7,7 @@
 - Support 1–16 written beats per bar with denominators 2, 4, 8, and 16. In 6/8, 9/8, and 12/8, players can set BPM per dotted quarter or per eighth note. Dotted-quarter pulses are the default in these meters. The accent editor always shows each written beat.
 - Each beat cycles through normal, medium, strong, and silent. Changing the meter or choosing Reset accents generates a strong downbeat, medium accents at subsequent compound group starts, and normal accents elsewhere.
 - Add two, three, or four evenly spaced clicks per written beat. Off-beat clicks are quieter. A silent accent removes the written beat's click while its subdivisions and beat indicator continue.
+- With two clicks per written beat, Swing controls the first interval's share of the beat from 50% (straight) to 75%. Changes take effect at the next written beat. Save the ratio with the setup and named presets.
 - While playing, tempo, tempo pulse, accent, and sound changes apply at the next written beat. Meter and subdivision changes apply at the next bar. A signature change applies its new pattern at that boundary.
 
 ## Playback and practice

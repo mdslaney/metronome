@@ -53,6 +53,7 @@ class AppRoot extends HTMLElement {
     $('beats').addEventListener('change', (event) => this.changeMeter({ beats: Number(event.target.value) }));
     $('unit').addEventListener('change', (event) => this.changeMeter({ unit: Number(event.target.value) }));
     $('subdivisions').addEventListener('change', (event) => this.update({ subdivisions: Number(event.target.value) }));
+    $('swing').addEventListener('input', (event) => this.update({ swing: event.target.valueAsNumber }));
     $('pulse').addEventListener('change', (event) => this.update({ pulse: event.target.value }));
     $('reset-accents').addEventListener('click', () => this.update({ accents: defaultAccents(this.settings.meter) }));
     $('audio-mode').addEventListener('change', (event) => this.update({ audioMode: event.target.value }));
@@ -122,7 +123,7 @@ class AppRoot extends HTMLElement {
   }
 
   renderSettings() {
-    const { bpm, meter, pulse, subdivisions, sound, volume, muted, audioMode, trainer, countIn } = this.settings;
+    const { bpm, meter, pulse, subdivisions, swing, sound, volume, muted, audioMode, trainer, countIn } = this.settings;
     $('bpm').value = bpm;
     $('tempo-range').value = bpm;
     $('tempo-range').style.setProperty('--fill', `${(bpm - 20) / 2.8}%`);
@@ -135,6 +136,11 @@ class AppRoot extends HTMLElement {
     $('pulse-field').hidden = !isCompound(meter);
     $('pulse').value = pulse;
     $('subdivisions').value = subdivisions;
+    $('swing-field').hidden = subdivisions !== 2;
+    $('swing').value = swing;
+    $('swing').style.setProperty('--fill', `${(swing - 50) * 4}%`);
+    $('swing-value').textContent = swing === 50 ? 'Straight' : `${swing}:${100 - swing}`;
+    $('swing').setAttribute('aria-valuetext', swing === 50 ? 'Straight' : `${swing} to ${100 - swing}`);
     $('volume').value = volume;
     $('volume').style.setProperty('--fill', `${volume}%`);
     $('volume-value').value = `${volume}%`;

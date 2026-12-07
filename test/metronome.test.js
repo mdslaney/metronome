@@ -102,3 +102,17 @@ test('disabling beat reports leaves the timing running and re-enabling returns t
   session.processor.port.onmessage({ data: { type: 'report', enabled: true } });
   assert.deepEqual(session.processor.reports.map(({ beat }) => beat), [0, 3]);
 });
+
+test('swing delays the offbeat while keeping each written beat on time', () => {
+  const session = renderSession({ subdivisions: 2, swing: 67 });
+  session.renderThrough(48000);
+  assert.deepEqual(session.clicks.map(({ frame }) => frame), [0, 16080, 24000, 40080, 48000]);
+
+  session.change({ subdivisions: 2, swing: 50 });
+  session.renderThrough(96000);
+  assert.deepEqual(session.clicks.slice(5).map(({ frame }) => frame), [64080, 72000, 84000, 96000]);
+
+  const triplets = renderSession({ subdivisions: 3, swing: 75 });
+  triplets.renderThrough(24000);
+  assert.deepEqual(triplets.clicks.map(({ frame }) => frame), [0, 8000, 16000, 24000]);
+});
