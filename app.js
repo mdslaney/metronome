@@ -193,10 +193,10 @@ class AppRoot extends HTMLElement {
     for (const input of this.querySelectorAll('input[name="sound"]')) input.checked = input.value === sound;
     this.renderHints();
     this.renderPads();
-    this.renderDrums(drumming);
+    this.renderRhythmMode(drumming);
   }
 
-  renderDrums(drumming) {
+  renderRhythmMode(drumming) {
     for (const input of this.querySelectorAll('input[name="rhythm-mode"]')) {
       input.checked = input.value === this.settings.mode;
     }
@@ -205,7 +205,7 @@ class AppRoot extends HTMLElement {
     $('subdivision-field').hidden = drumming;
     $('drum-steps-field').hidden = !drumming;
     $('drum-steps').value = this.settings.drums.steps;
-    $('click-sound-label').textContent = drumming ? 'Count-in sound' : 'Click sound';
+    $('click-sound').hidden = drumming;
     if (drumming) $('drum-grid').setPattern(this.settings.drums, this.settings.meter.beats);
   }
 

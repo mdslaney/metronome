@@ -359,6 +359,7 @@ drum-grid :is([data-voice="lowTom"], [data-voice="highTom"]) .drum-pad[aria-pres
 }
 .segmented input:checked + span { background: #2b3925; border-color: #788c55; color: var(--accent); }
 .volume-field, .audio-mode, .swing-field { margin-top: 1rem; }
+#click-sound[hidden] + .volume-field { margin-top: 0; }
 #swing-value { color: var(--muted); font-variant-numeric: tabular-nums; }
 .volume-heading, .volume-control { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; }
 .volume-control { margin-top: 0.12rem; }

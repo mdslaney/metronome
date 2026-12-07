@@ -13,7 +13,7 @@
 ## Playback and practice
 
 - Start plays from beat one. Stop ends the session. Generate the click samples and schedule them against the audio sample clock using Web Audio and AudioWorklet.
-- Offer Wood, Click, and Beep sounds. Volume defaults to 75% and volume and mute changes apply immediately.
+- Offer Wood, Click, and Beep in Metronome mode. Show volume, mute, and playback settings in the Audio panel in both modes. Volume defaults to 75% and volume and mute changes apply immediately.
 - Background playback priority is the default. Mix with other audio requests a mixable session where available. Mode changes apply on the next Start. App switches, tab switches, screen lock, and simultaneous audio depend on browser and OS behavior.
 - Keep the timing engine running when the page is hidden and suspend beat reports to the interface. On return, display the current beat. A reported audio interruption ends the session and prompts the player to Start again.
 - Register supported Media Session play, pause, and stop actions. A system pause freezes the audio clock and preserves the current bar. Play resumes from that position after a pause. Stop ends the session.
@@ -26,7 +26,7 @@
 - Switch between metronome clicks and a repeating drum pattern in Rhythm. A mode switch stops playback. Both modes share tempo, meter, pulse, swing, volume, audio mode, and practice controls.
 - Edit kick, snare, closed hi-hat, open hi-hat, low tom, and high tom in a scrollable grid with 1–4 steps per written beat. Default to four steps and a starter beat. Offer an empty pattern and a starter beat. With keyboard focus in the grid, arrow keys move between pads and Space toggles the focused pad.
 - Each step can trigger any combination of synthesized drum voices. Hit changes apply at the next step. Meter and step-count changes apply at the next bar. Changing the step count moves hits to the closest step in the same written beat. Changing the meter preserves hits on shared beats and adds blank beats when needed.
-- Apply swing to pairs of steps when the drum grid has two or four steps per beat. Use metronome clicks for the count-in and the drum pattern afterward. During gap training, suppress drum hits and tails and hide the step marker until the gap ends.
+- Apply swing to pairs of steps when the drum grid has two or four steps per beat. Use the saved metronome click sound for the optional count-in and play the drum pattern afterward. During gap training, suppress drum hits and tails and hide the step marker until the gap ends.
 - Restore the rhythm mode and drum pattern with the last setup and named presets.
 
 ## Interface and persistence
