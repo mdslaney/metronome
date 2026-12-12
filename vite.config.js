@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
+import { defineConfig } from 'vite';
 
-export default {
+export default defineConfig({
   plugins: [{
     name: 'precache-app-shell',
     apply: 'build',
@@ -25,4 +26,4 @@ export default {
       await writeFile(join(dir, 'sw.js'), `const build = ${build};\n${worker}`);
     },
   }],
-};
+});

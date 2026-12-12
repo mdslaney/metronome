@@ -33,4 +33,4 @@
 
 - Use a single column and a fixed transport on phones and a two-column layout on wider screens. Give touch controls visible focus, clear labels, and a visual beat marker. Space starts and stops playback when a control is out of focus.
 - Save the current setup locally and restore it stopped. Named presets in IndexedDB capture tempo, rhythm, sound, and practice settings. Volume, mute, and playback mode are device preferences. Players can save, load, rename, and delete presets. Loading a preset stops playback.
-- The app is a static Vite build with native browser controls and ES modules. The production service worker caches the shell and audio worklet after an initial online load. The build supports serving and installing at a site root or a subpath.
+- The app is a static Vite build with native browser controls and ES modules, deployable to static hosts such as Cloudflare Pages. The production service worker caches the shell and audio worklet after an initial online load. The build supports serving and installing at a site root or a subpath.

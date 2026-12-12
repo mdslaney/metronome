@@ -13,4 +13,5 @@
 - [x] Add repeatable audible and silent bars with the gap trainer.
 - [x] Add a configurable six-voice drum sequencer as a second rhythm mode.
 - [x] Limit click sound selection to Metronome mode and keep shared Audio and Practice settings in both modes.
+- [x] Wrap the Vite configuration with `defineConfig()` for Cloudflare's Vite project detection.
 - [ ] Verify app switching, screen lock, audio mixing, and on-screen keyboard behavior on physical Android and iOS devices.
